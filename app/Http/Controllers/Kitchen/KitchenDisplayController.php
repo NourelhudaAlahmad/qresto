@@ -93,8 +93,8 @@ class KitchenDisplayController extends Controller
             if ($next === null || ($seen !== null && $seen !== $locked->status)) {
                 throw ValidationException::withMessages([
                     'order' => $this->isRunner($user)
-                        ? "{$locked->code} is not ready to collect."
-                        : "{$locked->code} is no longer on the pass.",
+                        ? __('messages.kitchen.not_ready', ['code' => $locked->code])
+                        : __('messages.kitchen.gone', ['code' => $locked->code]),
                 ]);
             }
 

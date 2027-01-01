@@ -169,4 +169,9 @@ return [
     'service_requests' => [
         'already_open' => 'This request is already open.',
     ],
+
+    'kitchen' => [
+        'not_ready' => ':code is not ready to collect.',
+        'gone' => ':code is no longer on the pass.',
+    ],
 ];

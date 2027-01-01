@@ -169,4 +169,9 @@ return [
     'service_requests' => [
         'already_open' => 'هذا الطلب مفتوح بالفعل.',
     ],
+
+    'kitchen' => [
+        'not_ready' => 'الطلب :code ليس جاهزاً للاستلام.',
+        'gone' => 'الطلب :code لم يعد على شاشة التقديم.',
+    ],
 ];

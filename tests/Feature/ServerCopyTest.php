@@ -271,3 +271,11 @@ it('tells a guest with a dead table code to scan again', function () {
         ->assertNotFound()
         ->assertInertia(fn ($page) => $page->where('title', 'We couldn’t find this table'));
 });
+
+it('tells the kitchen in Arabic that a ticket has moved on', function () {
+    $order = Order::factory()->for($this->restaurant)->create(['code' => '#A-1044', 'status' => OrderStatus::SERVED]);
+
+    $this->actingAs(arabicStaff($this->restaurant, 'kitchen'))
+        ->post("/app/kds/tickets/{$order->id}/bump", ['from' => 'preparing'])
+        ->assertSessionHasErrors(['order' => 'الطلب #A-1044 لم يعد على شاشة التقديم.']);
+});

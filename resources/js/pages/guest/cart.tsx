@@ -553,7 +553,7 @@ export default function CartPage({
                                                                 line,
                                                             );
                                                         }}
-                                                        className="rounded-[var(--radius-sm)] px-2 py-2 text-[length:var(--text-caption)] text-[var(--text-tertiary)] transition-colors hover:text-[var(--danger-fg)] disabled:cursor-not-allowed disabled:opacity-50"
+                                                        className="touch-target rounded-[var(--radius-sm)] px-2 py-2 text-[length:var(--text-caption)] text-[var(--text-tertiary)] transition-colors hover:text-[var(--danger-fg)] disabled:cursor-not-allowed disabled:opacity-50"
                                                     >
                                                         {g.cart.remove}
                                                     </button>
