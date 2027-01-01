@@ -199,6 +199,14 @@ class Order extends Model
             ->sum(fn (Payment $payment): int => $payment->amount->amount());
     }
 
+    /** What has been given back on this order so far, in minor units. */
+    public function refundedMinor(): int
+    {
+        return (int) $this->payments->sum(
+            fn (Payment $payment): int => $payment->refunded_amount?->amount() ?? 0,
+        );
+    }
+
     /**
      * A card or wallet payment the guest has not finished: waiting on 3-D
      * Secure, or created and not yet answered by the gateway (no intent).

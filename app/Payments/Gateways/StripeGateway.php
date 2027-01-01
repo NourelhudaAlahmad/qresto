@@ -145,14 +145,14 @@ final class StripeGateway implements PaymentGateway, ProbesHealth
                 default => new Result((string) $refund->id, 'failed', failure: new Failure(
                     code: 'refund_failed',
                     field: 'amount',
-                    message: 'The refund could not be completed.',
+                    message: __('messages.refund.failed'),
                 )),
             };
         } catch (ApiErrorException $exception) {
             return new Result((string) $payment->gateway_intent_id, 'failed', failure: new Failure(
                 code: $exception->getStripeCode() ?? 'refund_failed',
                 field: 'amount',
-                message: 'The refund could not be completed.',
+                message: __('messages.refund.failed'),
             ));
         }
     }
@@ -229,7 +229,7 @@ final class StripeGateway implements PaymentGateway, ProbesHealth
             PaymentIntent::STATUS_CANCELED => new Result($intent->id, 'failed', failure: new Failure(
                 code: 'payment_canceled',
                 field: null,
-                message: 'This payment was cancelled. Try again.',
+                message: __('messages.card.cancelled'),
             )),
             // processing, requires_capture, requires_confirmation: not
             // settled, not failed. The webhook finishes the job.
@@ -247,37 +247,37 @@ final class StripeGateway implements PaymentGateway, ProbesHealth
             in_array($code, ['incorrect_number', 'invalid_number'], true) => new Failure(
                 code: 'incorrect_number',
                 field: 'card_number',
-                message: 'Your card number is incorrect.',
+                message: __('messages.card.incorrect_number'),
             ),
             in_array($code, ['expired_card', 'invalid_expiry_month', 'invalid_expiry_year'], true) => new Failure(
                 code: 'expired_card',
                 field: 'card_expiry',
-                message: 'Your card has expired.',
+                message: __('messages.card.expired'),
             ),
             in_array($code, ['incorrect_cvc', 'invalid_cvc'], true) => new Failure(
                 code: 'incorrect_cvc',
                 field: 'card_cvc',
-                message: 'Your card’s security code is incorrect.',
+                message: __('messages.card.incorrect_cvc'),
             ),
             $code === 'processing_error' => new Failure(
                 code: 'processing_error',
                 field: null,
-                message: 'Your card could not be processed. Try again.',
+                message: __('messages.card.processing_error'),
             ),
             $code === 'payment_intent_authentication_failure' || $code === 'authentication_required' => new Failure(
                 code: 'authentication_failed',
                 field: 'card_number',
-                message: 'Your bank could not verify this payment. Try again or use another card.',
+                message: __('messages.card.authentication_failed'),
             ),
             $declineCode === 'insufficient_funds' => new Failure(
                 code: 'card_declined',
                 field: 'card_number',
-                message: 'Your card has insufficient funds.',
+                message: __('messages.card.insufficient_funds'),
             ),
             default => new Failure(
                 code: 'card_declined',
                 field: 'card_number',
-                message: 'Your card was declined.',
+                message: __('messages.card.declined'),
             ),
         };
     }
@@ -287,7 +287,7 @@ final class StripeGateway implements PaymentGateway, ProbesHealth
         return new Failure(
             code: 'gateway_unavailable',
             field: null,
-            message: 'We could not reach the card network. Try again in a moment.',
+            message: __('messages.card.unavailable'),
         );
     }
 }

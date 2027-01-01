@@ -35,13 +35,16 @@ final class ErrorPage
 
         [$home, $homeLabel] = self::home($request);
 
+        // A dead table code: tell the guest to scan again, not that a page moved.
+        $copy = $status === 404 && $request->is('t/*') ? 'table' : $status;
+
         $designed = Inertia::render('errors/show', [
             'status' => $status,
-            'title' => __("ui.errors.{$status}.title"),
+            'title' => __("ui.errors.{$copy}.title"),
             // A message we wrote on purpose (abort(403, 'This table is not
             // yours tonight.')) is worth showing; framework defaults are not.
             'message' => ($status === 403 ? self::ownMessage($exception) : null)
-                ?? __("ui.errors.{$status}.body"),
+                ?? __("ui.errors.{$copy}.body"),
             'home' => $home,
             'homeLabel' => $homeLabel,
             'backLabel' => __('ui.errors.go_back'),
@@ -80,8 +83,8 @@ final class ErrorPage
 
     /**
      * Inside the web stack SetLocale has already chosen the language. An
-     * unknown URL never reaches it (no route, no session), so the browser's
-     * preference decides there.
+     * unknown URL never reaches it (no route, no session), so the language
+     * switch's cookie decides there, then the browser's preference.
      */
     private static function locale(Request $request): string
     {
@@ -89,7 +92,11 @@ final class ErrorPage
             return app()->getLocale();
         }
 
-        return $request->getPreferredLanguage(['en', 'ar']) ?? 'en';
+        $chosen = $request->cookie('locale');
+
+        return in_array($chosen, ['en', 'ar'], true)
+            ? $chosen
+            : ($request->getPreferredLanguage(['en', 'ar']) ?? 'en');
     }
 
     private static function ownMessage(Throwable $exception): ?string

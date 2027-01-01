@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Role;
 use App\Services\RestaurantCapabilities;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -63,10 +64,19 @@ use Spatie\Permission\Traits\HasRoles;
     'two_factor_recovery_codes',
     'remember_token',
 ])]
-class User extends Authenticatable implements PasskeyUser
+class User extends Authenticatable implements HasLocalePreference, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /**
+     * The language of mail sent to this person: their own choice, or their
+     * restaurant's default until they have made one.
+     */
+    public function preferredLocale(): string
+    {
+        return $this->locale ?? $this->restaurant->default_locale ?? 'en';
+    }
 
     /**
      * @return BelongsTo<Restaurant, $this>

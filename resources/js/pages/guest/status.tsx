@@ -162,11 +162,10 @@ function RoundLines({
                 <div key={line.id} className="space-y-0.5">
                     <div className="flex items-baseline justify-between gap-4">
                         <p className="text-body min-w-0 flex-1 text-[var(--text-secondary)]">
-                            <span
-                                dir="ltr"
-                                className="me-2 font-mono text-[var(--text-tertiary)]"
-                            >
-                                {line.qty}×
+                            {/* The gap sits outside the ltr run, so it falls
+                                between the count and the dish in Arabic too. */}
+                            <span className="me-2 font-mono text-[var(--text-tertiary)]">
+                                <span dir="ltr">{line.qty}×</span>
                             </span>
 
                             {line.name}

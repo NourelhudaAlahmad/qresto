@@ -383,7 +383,7 @@ class AlBustanOrdersSeeder extends Seeder
                     'status' => 'paid',
                     'amount' => $expectedTotal,
                     'tip_amount' => $tipAmount,
-                    'gateway' => 'demo',
+                    'gateway' => 'fake',
                     'gateway_intent_id' => 'demo_'
                         .strtolower(
                             str_replace(

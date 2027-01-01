@@ -41,7 +41,7 @@ class DeactivateStaffMember
             if ($openOrders > 0) {
                 throw ValidationException::withMessages([
                     'member' => trans_choice(
-                        '{1} :name still has :count open order. Reassign it first.|[2,*] :name still has :count open orders. Reassign them first.',
+                        'messages.staff.open_orders',
                         $openOrders,
                         ['name' => $member->name, 'count' => $openOrders],
                     ),

@@ -39,10 +39,10 @@ class StaffInvitation extends Notification implements ShouldQueue
         $hours = intdiv($this->expiresInMinutes, 60);
 
         return (new MailMessage)
-            ->subject('Set your QResto password')
-            ->greeting("Hi {$notifiable->name},")
-            ->line("{$this->invitedBy} added you to tonight's shift.")
-            ->action('Set your password', $this->url($notifiable))
-            ->line("This link works once and expires in {$hours} hours.");
+            ->subject(__('mail.invitation.subject'))
+            ->greeting(__('mail.invitation.greeting', ['name' => $notifiable->name]))
+            ->line(__('mail.invitation.added', ['inviter' => $this->invitedBy]))
+            ->action(__('mail.invitation.action'), $this->url($notifiable))
+            ->line(__('mail.invitation.expires', ['hours' => $hours]));
     }
 }

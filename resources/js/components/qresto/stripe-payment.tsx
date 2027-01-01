@@ -169,7 +169,11 @@ export const StripeCardFields = forwardRef<StripeCardFieldsHandle, Props>(
                 return;
             }
 
-            const group = stripe.elements({ fonts: fontSources() });
+            const group = stripe.elements({
+                fonts: fontSources(),
+                // Stripe's own field errors, in the page language.
+                locale: document.documentElement.lang === 'ar' ? 'ar' : 'en',
+            });
             const options = {
                 style: tokenStyle(),
                 classes: {

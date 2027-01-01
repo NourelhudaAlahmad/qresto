@@ -31,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: [
             'appearance',
             'sidebar_state',
+            // Read on unknown URLs too, where no middleware decrypts (ErrorPage).
+            'locale',
         ]);
 
         // Every request, the /up health check and webhooks included: a

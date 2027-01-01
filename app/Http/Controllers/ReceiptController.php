@@ -36,7 +36,7 @@ final class ReceiptController extends Controller
 
         $payments = $order->payments
             ->filter(
-                fn ($payment): bool => $payment->status === PaymentStatus::PAID->value,
+                fn ($payment): bool => in_array($payment->status, [PaymentStatus::PAID->value, PaymentStatus::REFUNDED->value], true),
             )
             ->values();
 
@@ -52,6 +52,7 @@ final class ReceiptController extends Controller
             'payments' => $payments,
             'totalMinor' => $totalMinor,
             'paidMinor' => $paidMinor,
+            'refundedMinor' => $order->refundedMinor(),
             'balanceMinor' => max(0, $totalMinor - $paidMinor),
         ]);
     }

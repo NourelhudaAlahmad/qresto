@@ -271,7 +271,7 @@ describe('Kitchen pass (#33)', () => {
     it('filters to one station with big, touch-sized chips', () => {
         render(<Pass {...props} />);
 
-        const grill = screen.getByRole('button', { name: 'grill' });
+        const grill = screen.getByRole('button', { name: 'Grill' });
 
         expect(grill).toHaveClass('min-h-12');
 

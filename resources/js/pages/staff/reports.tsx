@@ -111,7 +111,7 @@ function SalesChart({
 
     return (
         <figure className="min-w-0">
-            <figcaption className="text-label mb-3 flex flex-wrap items-baseline gap-x-3 font-semibold text-[var(--text-secondary)]">
+            <figcaption className="text-label mb-6 flex flex-wrap items-baseline gap-x-3 font-semibold text-[var(--text-secondary)]">
                 {t.sales_by_day}
                 {peak && (
                     <span className="text-caption font-normal text-[var(--text-tertiary)]">

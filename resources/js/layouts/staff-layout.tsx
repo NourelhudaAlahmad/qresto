@@ -8,8 +8,10 @@ import {
     LogOut,
     MoreHorizontal,
     QrCode,
+    ReceiptText,
     Settings2,
     UserCog,
+    TicketPercent,
     UtensilsCrossed,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -75,6 +77,8 @@ const NAV_DOTS: Record<string, string> = {
     floor: 'var(--teal-300)',
     reports: 'var(--herb-300)',
     shift_qr: 'var(--teal-300)',
+    payments: 'var(--clay-300)',
+    promotions: 'var(--saffron-300)',
 };
 
 const NAV_ICONS: Record<string, typeof LayoutGrid> = {
@@ -86,6 +90,8 @@ const NAV_ICONS: Record<string, typeof LayoutGrid> = {
     floor: LayoutGrid,
     reports: BarChart3,
     shift_qr: QrCode,
+    payments: ReceiptText,
+    promotions: TicketPercent,
 };
 
 function initials(name: string): string {
@@ -453,7 +459,7 @@ export default function StaffLayout({
             {nav.length > 0 &&
                 createPortal(
                     <TabBar
-                        ariaLabel="Mobile staff navigation"
+                        ariaLabel={t.shell.mobile_nav}
                         items={tabItems}
                         className="fixed inset-x-0 bottom-0 z-[70] h-auto min-h-[var(--tabbar-h)] pb-[env(safe-area-inset-bottom)] min-[900px]:hidden"
                     />,

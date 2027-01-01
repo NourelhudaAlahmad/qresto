@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\MenuAdminController;
 use App\Http\Controllers\Admin\PermissionMatrixController;
+use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\RestaurantSettingsController;
 use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Auth\ManagerShiftQrController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderAssignmentController;
 use App\Http\Controllers\OrderStatusController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\QrController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReportController;
@@ -326,6 +328,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
             '/app/system/permissions/audits',
             [PermissionMatrixController::class, 'audits'],
         )->name('app.system.permissions.audits');
+    });
+
+    // Payments taken, and refunds.
+    Route::middleware('can:refund-payments')->group(function () {
+        Route::get('/app/payments', [PaymentController::class, 'index'])->name('app.payments');
+        Route::post('/app/payments/{payment}/refund', [PaymentController::class, 'refund'])
+            ->middleware('throttle:30,1')
+            ->name('app.payments.refund');
+    });
+
+    // Promo codes.
+    Route::middleware('can:edit_menu_prices')->group(function () {
+        Route::get('/app/promotions', [PromotionController::class, 'index'])->name('app.promotions');
+        Route::post('/app/promotions', [PromotionController::class, 'store'])->name('app.promotions.store');
+        Route::patch('/app/promotions/{promotion}', [PromotionController::class, 'update'])
+            ->name('app.promotions.update');
+        Route::post('/app/promotions/{promotion}/end', [PromotionController::class, 'end'])
+            ->name('app.promotions.end');
+        Route::delete('/app/promotions/{promotion}', [PromotionController::class, 'destroy'])
+            ->name('app.promotions.destroy');
     });
 
     // Issue #31 — Menu management.

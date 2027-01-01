@@ -3,6 +3,7 @@
 namespace App\Services\Reports;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Restaurant;
 use Carbon\CarbonImmutable;
@@ -29,14 +30,11 @@ class SalesReport
     /** How a payment method reads in the table, CSV and PDF. */
     public static function methodLabel(?string $method): string
     {
-        return match ($method) {
-            'pos' => 'POS',
-            'card' => 'Card',
-            'wallet' => 'Wallet',
-            'cash' => 'Cash',
-            null, '' => '',
-            default => ucfirst($method),
-        };
+        if ($method === null || $method === '') {
+            return '';
+        }
+
+        return PaymentMethod::tryFrom($method)?->label() ?? ucfirst($method);
     }
 
     /**
@@ -117,7 +115,7 @@ class SalesReport
             $k = $key($row);
             $rows[] = [
                 'date' => (string) $row->day,
-                'waiter' => $row->waiter !== null ? (string) $row->waiter : 'Unassigned',
+                'waiter' => $row->waiter !== null ? (string) $row->waiter : __('staff.overview.unassigned'),
                 'covers' => $coversBy[$k] ?? 0,
                 'orders' => (int) $row->orders,
                 'net_minor' => (int) $row->sales - (int) $row->refunds,

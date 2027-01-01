@@ -61,7 +61,15 @@ class ReportController extends Controller
                 return;
             }
 
-            fputcsv($out, ['Date', 'Waiter', 'Covers', 'Orders', 'Net', 'Tips', 'Method'], escape: '\\');
+            // Excel reads a CSV as UTF-8 only when it starts with a BOM.
+            if (app()->getLocale() === 'ar') {
+                fwrite($out, "\u{FEFF}");
+            }
+
+            fputcsv($out, array_map(
+                fn (string $column): string => __("staff.reports.{$column}"),
+                ['date', 'waiter', 'covers', 'orders', 'net', 'tips', 'method'],
+            ), escape: '\\');
 
             foreach ($data['rows'] as $row) {
                 fputcsv($out, [
@@ -78,7 +86,7 @@ class ReportController extends Controller
             $totals = $data['totals'];
 
             fputcsv($out, [
-                'Total', '', $totals['covers'], $totals['orders'],
+                __('staff.reports.total'), '', $totals['covers'], $totals['orders'],
                 self::decimal($totals['net_minor']), self::decimal($totals['tips_minor']), '',
             ], escape: '\\');
 
@@ -88,6 +96,10 @@ class ReportController extends Controller
 
     /**
      * Rendered from a print-styled Blade view. Needs dompdf/dompdf.
+     *
+     * dompdf neither joins Arabic letters nor orders them right to left, so a
+     * report with any Arabic in it (the page language, or a waiter's name)
+     * opens as the same view for the browser to print or save as a PDF.
      */
     public function pdf(ReportRequest $request): HttpResponse
     {
@@ -97,14 +109,23 @@ class ReportController extends Controller
 
         [$restaurant, $range, $data] = $this->load($request);
 
-        $html = view('reports.print', [
+        $view = view('reports.print', [
             'restaurant' => $restaurant,
             'range' => $range,
             'rows' => $data['rows'],
             'totals' => $data['totals'],
             'generatedAt' => now()->timezone($restaurant->timezone ?: (string) config('app.timezone')),
             'money' => fn (int $minor): string => self::money($minor, (string) $restaurant->currency),
-        ])->render();
+            'browserPrint' => false,
+        ]);
+
+        $html = $view->render();
+
+        if (preg_match('/\p{Arabic}/u', $html) === 1) {
+            $this->record($request, $restaurant, $range, 'pdf', count($data['rows']));
+
+            return response($view->with('browserPrint', true)->render());
+        }
 
         $dompdf = new Dompdf(['isRemoteEnabled' => false, 'defaultFont' => 'DejaVu Sans']);
         $dompdf->loadHtml($html);

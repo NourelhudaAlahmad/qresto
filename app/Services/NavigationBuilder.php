@@ -25,8 +25,11 @@ class NavigationBuilder
 
         $visibleItems = array_filter(
             $items,
-            fn (array $item): bool => $item['capability'] === null
-                || in_array($item['capability']->value, $capabilities, true),
+            fn (array $item): bool => ($item['capability'] === null
+                || in_array($item['capability']->value, $capabilities, true))
+                // The refund-payments gate asks for both.
+                && ($item['id'] !== 'payments'
+                    || in_array(Capability::SEE_ALL_ORDERS->value, $capabilities, true)),
         );
 
         return array_values(
@@ -96,6 +99,13 @@ class NavigationBuilder
                     'capability' => Capability::SEE_OWN_TABLES,
                 ],
                 [
+                    'id' => 'payments',
+                    'title' => __('staff.nav.payments'),
+                    'href' => '/app/payments',
+                    'badge' => null,
+                    'capability' => Capability::TAKE_PAYMENT,
+                ],
+                [
                     'id' => 'reports',
                     'title' => __('staff.nav.reports'),
                     'href' => '/app/reports',
@@ -126,6 +136,20 @@ class NavigationBuilder
                     'href' => '/app/menu',
                     'badge' => null,
                     'capability' => Capability::EDIT_MENU_PRICES,
+                ],
+                [
+                    'id' => 'promotions',
+                    'title' => __('staff.nav.promotions'),
+                    'href' => '/app/promotions',
+                    'badge' => null,
+                    'capability' => Capability::EDIT_MENU_PRICES,
+                ],
+                [
+                    'id' => 'payments',
+                    'title' => __('staff.nav.payments'),
+                    'href' => '/app/payments',
+                    'badge' => null,
+                    'capability' => Capability::TAKE_PAYMENT,
                 ],
                 [
                     'id' => 'reports',
@@ -179,6 +203,13 @@ class NavigationBuilder
                     'badge' => null,
                     'capability' => Capability::TAKE_PAYMENT,
                 ],
+                [
+                    'id' => 'payments',
+                    'title' => __('staff.nav.payments'),
+                    'href' => '/app/payments',
+                    'badge' => null,
+                    'capability' => Capability::TAKE_PAYMENT,
+                ],
             ],
 
             default => [],
@@ -207,6 +238,13 @@ class NavigationBuilder
                 'id' => 'menu',
                 'title' => __('staff.nav.menu'),
                 'href' => '/app/menu',
+                'badge' => null,
+                'capability' => Capability::EDIT_MENU_PRICES,
+            ],
+            [
+                'id' => 'promotions',
+                'title' => __('staff.nav.promotions'),
+                'href' => '/app/promotions',
                 'badge' => null,
                 'capability' => Capability::EDIT_MENU_PRICES,
             ],

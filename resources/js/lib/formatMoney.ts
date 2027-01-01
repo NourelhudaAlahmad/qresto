@@ -107,3 +107,26 @@ export function currencySymbol(currency: string | null | undefined): string {
         return '';
     }
 }
+
+/** Minor units as typed into an amount field: "12.50". */
+export function amountInput(minor: number): string {
+    return (minor / 100).toFixed(2);
+}
+
+/** A typed amount in minor units, or null unless it is above zero. */
+export function parseAmountMinor(value: string): number | null {
+    const normalized = value.trim();
+
+    if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
+        return null;
+    }
+
+    const [whole, fraction = ''] = normalized.split('.');
+    const minor = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+
+    if (!Number.isSafeInteger(minor) || minor <= 0) {
+        return null;
+    }
+
+    return minor;
+}

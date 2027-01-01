@@ -306,7 +306,11 @@ export default function Pass({
                                         : 'border-[var(--alpha-paper-08)] bg-transparent text-[var(--ink-300)]'
                                 }`}
                             >
-                                {value ?? t.all_stations}
+                                {value
+                                    ? (t.station_names[
+                                          value as keyof typeof t.station_names
+                                      ] ?? value)
+                                    : t.all_stations}
                             </button>
                         );
                     })}

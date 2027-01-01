@@ -89,7 +89,7 @@ class TableAccess
         abort_unless(
             $this->canAct($user, $table),
             403,
-            'This table is not yours tonight.',
+            __('messages.floor.not_yours'),
         );
     }
 }

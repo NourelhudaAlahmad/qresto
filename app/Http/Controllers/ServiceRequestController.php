@@ -84,7 +84,7 @@ final class ServiceRequestController extends Controller
             abort_if(
                 $alreadyOpen,
                 429,
-                'This request is already open.',
+                __('messages.service_requests.already_open'),
             );
 
             ServiceRequest::query()->create([

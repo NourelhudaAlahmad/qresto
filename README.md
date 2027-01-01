@@ -10,7 +10,7 @@ Laravel 13, Inertia 3 and React, Tailwind 4, Pest and Vitest. Roles and permissi
 
 ## Requirements
 
-- PHP 8.3 or newer (CI runs 8.4)
+- PHP 8.4.1 or newer (the locked Symfony packages need it)
 - Composer
 - Node 22 and npm
 - SQLite, the default database (nothing to install with Herd)
@@ -78,12 +78,14 @@ php artisan qresto:demo-refresh
 
 The scheduler runs these; locally, `php artisan schedule:work` runs them.
 
-| Command                            | Runs            | What it does                                                           |
-| ---------------------------------- | --------------- | ---------------------------------------------------------------------- |
-| `qresto:close-idle-table-sessions` | every 5 minutes | Closes guest table sessions idle past the configured limit             |
-| `qresto:probe-gateway`             | every 5 minutes | Checks the payment gateway and records the result for system health    |
-| `qresto:check-integrations`        | every minute    | Flags integrations whose heartbeat went stale and alerts managers once |
-| `model:prune`                      | daily           | Deletes operational rows past their retention period (below)           |
+| Command                             | Runs            | What it does                                                           |
+| ----------------------------------- | --------------- | ---------------------------------------------------------------------- |
+| `qresto:close-idle-table-sessions`  | every 5 minutes | Closes guest table sessions idle past the configured limit             |
+| `qresto:probe-gateway`              | every 5 minutes | Checks the payment gateway and records the result for system health    |
+| `qresto:check-integrations`         | every minute    | Flags integrations whose heartbeat went stale and alerts managers once |
+| `qresto:expire-abandoned-checkouts` | every 5 minutes | Cancels card orders a guest left at 3-D Secure and never came back to  |
+| `qresto:prune-notifications`        | daily           | Deletes read notifications past their retention period                 |
+| `model:prune`                       | daily           | Deletes operational rows past their retention period (below)           |
 
 Run by hand:
 

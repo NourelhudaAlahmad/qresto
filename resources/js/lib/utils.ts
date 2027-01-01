@@ -35,3 +35,12 @@ export function cn(...inputs: ClassValue[]) {
 export function toUrl(url: NonNullable<InertiaLinkProps['href']>): string {
     return typeof url === 'string' ? url : url.url;
 }
+
+/**
+ * Text that keeps its own direction inside a sentence (Unicode isolates).
+ * Without it, a Latin name or "#A-1041" beside a number swaps places with
+ * its neighbours on an Arabic page.
+ */
+export function isolate(text: string | number): string {
+    return `\u2068${text}\u2069`;
+}

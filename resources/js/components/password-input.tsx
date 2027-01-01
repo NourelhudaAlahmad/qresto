@@ -2,6 +2,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import type { ComponentProps, Ref } from 'react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
+import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export default function PasswordInput({
@@ -9,6 +10,9 @@ export default function PasswordInput({
     ref,
     ...props
 }: Omit<ComponentProps<'input'>, 'type'> & { ref?: Ref<HTMLInputElement> }) {
+    const {
+        staff: { account: t },
+    } = useI18n();
     const [showPassword, setShowPassword] = useState(false);
 
     return (
@@ -23,7 +27,7 @@ export default function PasswordInput({
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute inset-y-0 end-0 flex items-center rounded-e-md px-3 focus-visible:outline-none focus-visible:ring-[3px]"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? t.hide_password : t.show_password}
                 tabIndex={-1}
             >
                 {showPassword ? (

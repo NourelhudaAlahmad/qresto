@@ -52,6 +52,10 @@ return [
             'title' => 'We couldn’t find that',
             'body' => 'The page may have moved, or the link is out of date.',
         ],
+        'table' => [
+            'title' => 'We couldn’t find this table',
+            'body' => 'This QR code may be invalid or no longer active. Scan the code on your table again, or ask your waiter.',
+        ],
         '429' => [
             'title' => 'Slow down a moment',
             'body' => 'Too many requests in a short time. Try again in a minute.',

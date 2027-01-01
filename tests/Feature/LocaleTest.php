@@ -17,7 +17,7 @@ it('switches locale for a guest and persists it', function () {
     ]);
 
     $response->assertRedirect();
-    $response->assertCookie('locale', 'ar');
+    $response->assertPlainCookie('locale', 'ar');
 
     expect(session('locale'))->toBe('ar');
 });
@@ -41,7 +41,7 @@ it('switches locale for an authenticated staff user', function () {
         ]);
 
     $response->assertRedirect();
-    $response->assertCookie('locale', 'ar');
+    $response->assertPlainCookie('locale', 'ar');
 
     expect($user->fresh()->locale)
         ->toBe('ar')
@@ -66,7 +66,7 @@ it('keeps the locale chosen in staff settings on the next request', function () 
         ->from('/settings/profile')
         ->post('/locale', ['locale' => 'ar'])
         ->assertRedirect('/settings/profile')
-        ->assertCookie('locale', 'ar');
+        ->assertPlainCookie('locale', 'ar');
 
     expect($user->fresh()->locale)->toBe('ar');
 

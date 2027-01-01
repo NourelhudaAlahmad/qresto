@@ -117,9 +117,7 @@ export function ShiftQrScanner({ onClose }: Props) {
                         const payload = parseShiftQr(decodedText);
 
                         if (payload === null) {
-                            setError(
-                                'This is not a valid QRestO shift sign-in code.',
-                            );
+                            setError(t.invalid_code);
 
                             return;
                         }
@@ -184,7 +182,7 @@ export function ShiftQrScanner({ onClose }: Props) {
                 void stopScanner(scanner);
             }
         };
-    }, [scannerId, t.failed, t.camera_error]);
+    }, [scannerId, t.failed, t.camera_error, t.invalid_code]);
 
     return (
         <div className="border-border-subtle bg-surface-card mt-4 rounded-xl border p-4">

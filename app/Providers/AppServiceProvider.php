@@ -45,6 +45,14 @@ class AppServiceProvider extends ServiceProvider
             fn (User $user): bool => $user->can(Capability::SEE_OWN_TABLES->value)
                 || $user->can(Capability::TAKE_PAYMENT->value),
         );
+
+        // Giving money back: someone who takes payment across the floor, not
+        // a waiter who settles only their own tables.
+        Gate::define(
+            'refund-payments',
+            fn (User $user): bool => $user->can(Capability::TAKE_PAYMENT->value)
+                && $user->can(Capability::SEE_ALL_ORDERS->value),
+        );
     }
 
     /**

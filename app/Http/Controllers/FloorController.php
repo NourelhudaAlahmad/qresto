@@ -79,6 +79,7 @@ final class FloorController extends Controller
 
             return [
                 'id' => $order->id,
+                'code' => $order->code,
                 'status' => $order->status->value,
                 'currency' => $order->currency,
                 'is_paid' => (bool) $order->is_paid,

@@ -104,7 +104,7 @@ class NavigationBuilderTest extends TestCase
         );
 
         $this->assertSame(
-            ['manager', 'waiter', 'floor', 'reports', 'shift_qr'],
+            ['manager', 'waiter', 'floor', 'payments', 'reports', 'shift_qr'],
             array_column($navigation, 'id'),
         );
 
@@ -113,6 +113,7 @@ class NavigationBuilderTest extends TestCase
                 '/manager/overview',
                 '/app/orders',
                 '/app/floor',
+                '/app/payments',
                 '/app/reports',
                 '/manager/shift-qr',
             ],
@@ -136,7 +137,7 @@ class NavigationBuilderTest extends TestCase
         );
 
         $this->assertSame(
-            ['admin', 'menu', 'reports', 'manager'],
+            ['admin', 'menu', 'promotions', 'payments', 'reports', 'manager'],
             array_column($navigation, 'id'),
         );
 
@@ -144,6 +145,8 @@ class NavigationBuilderTest extends TestCase
             [
                 '/app/system',
                 '/app/menu',
+                '/app/promotions',
+                '/app/payments',
                 '/app/reports',
                 '/manager/overview',
             ],

@@ -74,7 +74,7 @@ class StaffController extends Controller
     ): RedirectResponse {
         $this->ensureManageable($request, $member);
 
-        abort_if($member->isDeactivated(), 422, 'Reactivate this account first.');
+        abort_if($member->isDeactivated(), 422, __('messages.staff.reactivate_first'));
 
         $invite->handle($this->actor($request), $member);
 
@@ -103,12 +103,12 @@ class StaffController extends Controller
             404,
         );
 
-        abort_if($member->is($actor), 403, 'You cannot change your own account here.');
+        abort_if($member->is($actor), 403, __('messages.staff.own_account'));
 
         abort_unless(
             $member->hasAnyRole(StaffMemberRequest::manageableRoles()),
             403,
-            'Manager and admin accounts are managed by the owner.',
+            __('messages.staff.owner_managed'),
         );
     }
 }

@@ -37,7 +37,8 @@ class SetLocale
 
         // Saved device preference.
         $locale ??= $request->session()->get('locale');
-        $locale ??= $request->cookie('locale');
+        $deviceLocale = $request->cookie('locale');
+        $locale ??= in_array($deviceLocale, $availableLocales, true) ? $deviceLocale : null;
 
         // Browser preference.
         if ($locale === null) {

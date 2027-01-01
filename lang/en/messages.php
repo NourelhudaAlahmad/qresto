@@ -28,6 +28,14 @@ return [
     ],
 
     'promo' => [
+        'code_taken' => 'There is already a code with that name.',
+        'code_locked' => 'Guests have used this code, so its name cannot change.',
+        'code_format' => 'Use 3 to 30 letters A–Z, numbers or dashes.',
+        'percent_max' => 'A percentage cannot be more than 100.',
+        'value_format' => 'Enter an amount above zero, like 10 or 7.50.',
+        'ends_after_starts' => 'The end must be after the start.',
+        'max_uses_min' => 'The limit cannot be lower than the uses so far.',
+        'used_not_deleted' => 'Guests have used this code. End it instead, so its history stays.',
         'invalid' => 'This promo code is invalid.',
         'not_active' => 'This promo code is not active yet.',
         'expired' => 'This promo code has expired.',
@@ -35,6 +43,11 @@ return [
     ],
 
     'refund' => [
+        'changed' => 'This payment was refunded a moment ago. Check the new balance and try again.',
+        'bill_open' => 'Close this bill first, or void the order.',
+        'reason' => 'Say why, in 3 to 200 characters.',
+        'failed' => 'The refund could not be completed. Nothing was sent back.',
+        'not_allowed' => 'You are not allowed to refund payments.',
         'only_paid' => 'Only paid payments can be refunded.',
         'currency' => 'The refund currency does not match the payment currency.',
         'positive' => 'The refund amount must be greater than zero.',
@@ -51,6 +64,7 @@ return [
     ],
 
     'floor' => [
+        'not_yours' => 'This table is not yours tonight.',
         'only_free_seated' => 'Only free tables can be seated.',
         'party_too_big' => 'Party size cannot exceed the table capacity.',
         'seat_unpaid' => 'Cannot seat a table with an unpaid order.',
@@ -114,6 +128,10 @@ return [
     ],
 
     'staff' => [
+        'open_orders' => '{1} :name still has :count open order. Reassign it first.|[2,*] :name still has :count open orders. Reassign them first.',
+        'reactivate_first' => 'Reactivate this account first.',
+        'own_account' => 'You cannot change your own account here.',
+        'owner_managed' => 'Manager and admin accounts are managed by the owner.',
         'name_required' => 'Enter the full name.',
         'email_required' => 'Enter a work email.',
         'email_format' => 'Enter a work email, like name@albustan.co.',
@@ -134,5 +152,21 @@ return [
     'permissions' => [
         'admin_keeps_config' => 'The admin role always keeps system config, so nobody is locked out.',
         'own_role' => 'You cannot remove a capability from your own role.',
+    ],
+
+    'card' => [
+        'declined' => 'Your card was declined.',
+        'insufficient_funds' => 'Your card has insufficient funds.',
+        'incorrect_number' => 'Your card number is incorrect.',
+        'expired' => 'Your card has expired.',
+        'incorrect_cvc' => 'Your card’s security code is incorrect.',
+        'processing_error' => 'Your card could not be processed. Try again.',
+        'authentication_failed' => 'Your bank could not verify this payment. Try again or use another card.',
+        'cancelled' => 'This payment was cancelled. Try again.',
+        'unavailable' => 'We could not reach the card network. Try again in a moment.',
+    ],
+
+    'service_requests' => [
+        'already_open' => 'This request is already open.',
     ],
 ];

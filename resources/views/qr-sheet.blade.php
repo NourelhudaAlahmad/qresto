@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>QR codes · {{ $restaurant->name }}</title>
+    <title>{{ __('print.qr_head') }} · {{ $restaurant->name }}</title>
     {{--
         Print sheet for table stickers (#29). A4, 3 × 4 cards of 63.5 × 67.7 mm,
         a common adhesive-label layout. Colours mirror the design tokens:
@@ -22,18 +22,21 @@
         }
 
         .toolbar {
-            display: flex; align-items: center; gap: 12px;
+            display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
             padding: 16px 24px; border-bottom: 1px solid #E5E0D8; background: #fff;
         }
-        .toolbar h1 { flex: 1; margin: 0; font-size: 17px; }
+        .toolbar h1 { flex: 1 1 240px; margin: 0; font-size: 17px; }
         .toolbar button {
             height: 44px; padding: 0 20px; border: 0; border-radius: 999px;
             background: #C65D3B; color: #fff; font: inherit; font-weight: 600; cursor: pointer;
         }
         .toolbar p { margin: 0; color: #8C847A; font-size: 13px; }
 
+        /* A phone scrolls the A4 sheet sideways inside its own box. */
+        .sheet-scroll { overflow-x: auto; }
+
         .sheet {
-            display: grid;
+            display: grid; width: max-content; min-width: 100%;
             grid-template-columns: repeat(3, 63.5mm);
             grid-auto-rows: 67.7mm;
             gap: 0 2.5mm;
@@ -56,6 +59,7 @@
         @media print {
             body { background: #fff; }
             .toolbar { display: none; }
+            .sheet-scroll { overflow: visible; }
             .sheet { padding: 0; }
             .card { border-color: transparent; }
         }
@@ -63,12 +67,13 @@
 </head>
 <body>
     <div class="toolbar">
-        <h1>{{ $restaurant->name }} · {{ $cards->count() }} {{ \Illuminate\Support\Str::plural('card', $cards->count()) }}</h1>
-        <p>A4, 3 × 4 labels. Print at 100% scale.</p>
-        <button type="button" onclick="window.print()">Print</button>
+        <h1>{{ $restaurant->name }} · {{ __($cards->count() === 1 ? 'print.qr_cards_one' : 'print.qr_cards_other', ['count' => $cards->count()]) }}</h1>
+        <p>{{ __('print.qr_paper') }}</p>
+        <button type="button" onclick="window.print()">{{ __('print.print') }}</button>
     </div>
 
-    <main class="sheet">
+    <main class="sheet-scroll">
+    <div class="sheet">
         @foreach ($cards as $card)
             @php([$first, $rest] = array_pad(explode(' ', trim($restaurant->name), 2), 2, null))
             <section class="card" data-table="{{ $card['number'] }}" data-url="{{ $card['url'] }}">
@@ -79,11 +84,12 @@
                         {{ $first }}
                     @endif
                 </div>
-                <div class="qr" aria-label="QR code for table {{ $card['number'] }}">{!! $card['svg'] !!}</div>
-                <div class="table">Table {{ $card['number'] }}</div>
-                <div class="hint">Scan to see the menu and order</div>
+                <div class="qr" role="img" aria-label="{{ __('print.qr_code_for', ['table' => $card['number']]) }}">{!! $card['svg'] !!}</div>
+                <div class="table">{{ __('print.table', ['table' => $card['number']]) }}</div>
+                <div class="hint">{{ __('print.qr_hint') }}</div>
             </section>
         @endforeach
+    </div>
     </main>
 </body>
 </html>

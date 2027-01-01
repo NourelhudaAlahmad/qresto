@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Receipt #{{ $order->id }} — QRestO</title>
+    <title>{{ __('receipts.head', ['code' => $order->code]) }} · {{ config('app.name') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,12 +68,7 @@
     $formatMoney = static fn (int $minor): string =>
         number_format($minor / 100, 2, '.', ',') . ' ' . $currency;
 
-    $methodLabels = [
-        'cash' => 'Cash',
-        'pos' => 'Card at table',
-        'card' => 'Card',
-        'wallet' => 'Wallet',
-    ];
+    $timezone = $order->restaurant?->timezone ?: config('app.timezone');
 @endphp
 
 <main class="mx-auto w-full max-w-lg px-4 py-8 sm:py-12">
@@ -84,22 +79,22 @@
         <header class="border-b border-border-subtle px-6 py-7 text-center">
 
             <div class="mb-3 inline-flex items-center rounded-full bg-surface-brand-soft px-4 py-2 font-display text-sm font-bold tracking-wide text-text-brand">
-                QRestO
+                QResto
             </div>
 
             <h1 class="font-display text-2xl font-semibold tracking-tight text-text-primary">
-                {{ $order->restaurant?->name ?? 'Restaurant' }}
+                {{ $order->restaurant?->name ?? __('receipts.restaurant') }}
             </h1>
 
             <p class="mt-2 text-sm text-text-secondary">
-                Order receipt
+                {{ __('receipts.title') }}
             </p>
 
             <span class="mt-4 inline-flex rounded-full px-3 py-1 text-xs font-semibold
                 {{ $balanceMinor === 0
                     ? 'bg-status-paid-bg text-status-paid-fg'
                     : 'bg-warning-bg text-warning-fg' }}">
-                {{ $balanceMinor === 0 ? 'Paid in full' : 'Payment pending' }}
+                {{ $balanceMinor === 0 ? __('receipts.paid_in_full') : __('receipts.payment_pending') }}
             </span>
 
         </header>
@@ -108,19 +103,19 @@
         <section class="receipt-section px-6 py-5">
 
             <div class="flex items-center justify-between gap-3 text-sm">
-                <span class="text-text-secondary">Order number</span>
-                <span class="qr-numeric font-semibold">#{{ $order->id }}</span>
+                <span class="text-text-secondary">{{ __('receipts.order') }}</span>
+                <span class="qr-numeric font-semibold">{{ $order->code }}</span>
             </div>
 
             <div class="mt-3 flex items-center justify-between gap-3 text-sm">
-                <span class="text-text-secondary">Table</span>
+                <span class="text-text-secondary">{{ __('receipts.table') }}</span>
                 <span class="qr-numeric font-semibold">{{ $table->number }}</span>
             </div>
 
             <div class="mt-3 flex items-center justify-between gap-3 text-sm">
-                <span class="text-text-secondary">Date</span>
-                <span class="qr-numeric text-right">
-                    {{ $order->created_at?->format('d M Y, H:i') }}
+                <span class="text-text-secondary">{{ __('receipts.date') }}</span>
+                <span class="font-mono tabular-nums text-end">
+                    {{ $order->created_at?->timezone($timezone)->translatedFormat('d M Y, H:i') }}
                 </span>
             </div>
 
@@ -130,7 +125,7 @@
         <section class="border-t border-dashed border-border-default px-6 py-6">
 
             <h2 class="mb-5 font-display text-lg font-semibold">
-                Order details
+                {{ __('receipts.items') }}
             </h2>
 
             <div class="space-y-5">
@@ -161,7 +156,7 @@
                     </div>
                 @empty
                     <p class="text-sm text-text-secondary">
-                        No items available.
+                        {{ __('receipts.no_items') }}
                     </p>
                 @endforelse
 
@@ -175,7 +170,7 @@
     <div class="space-y-3 text-sm">
 
         <div class="flex items-center justify-between gap-4">
-            <span class="text-text-secondary">Subtotal</span>
+            <span class="text-text-secondary">{{ __('receipts.subtotal') }}</span>
             <span class="qr-numeric font-medium">
                 {{ $formatMoney($order->subtotal->amount()) }}
             </span>
@@ -184,7 +179,7 @@
         @if ($order->service_amount->amount() > 0)
             <div class="flex items-center justify-between gap-4">
                 <span class="text-text-secondary">
-                    Service charge ({{ (float) $order->service_pct }}%)
+                    {{ __('receipts.service', ['pct' => (float) $order->service_pct]) }}
                 </span>
                 <span class="qr-numeric font-medium">
                     {{ $formatMoney($order->service_amount->amount()) }}
@@ -194,7 +189,7 @@
 
         @if ($order->tip_amount->amount() > 0)
             <div class="flex items-center justify-between gap-4">
-                <span class="text-text-secondary">Tip</span>
+                <span class="text-text-secondary">{{ __('receipts.tip') }}</span>
                 <span class="qr-numeric font-medium">
                     {{ $formatMoney($order->tip_amount->amount()) }}
                 </span>
@@ -203,7 +198,7 @@
 
         @if ($order->discount_amount->amount() > 0)
             <div class="flex items-center justify-between gap-4">
-                <span class="text-text-secondary">Discount</span>
+                <span class="text-text-secondary">{{ __('receipts.discount') }}</span>
                 <span class="qr-numeric font-medium">
                     -{{ $formatMoney($order->discount_amount->amount()) }}
                 </span>
@@ -214,7 +209,7 @@
 
     <div class="mt-5 flex items-center justify-between gap-4 border-t border-border-default pt-5">
         <span class="font-display text-lg font-semibold">
-            Order total
+            {{ __('receipts.total') }}
         </span>
 
         <span class="qr-numeric text-xl font-bold text-text-brand">
@@ -229,7 +224,7 @@
         <section class="border-t border-border-subtle bg-surface-sunken px-6 py-6">
 
             <h2 class="mb-5 font-display text-lg font-semibold">
-                Payment summary
+                {{ __('receipts.payments') }}
             </h2>
 
             <div class="space-y-4">
@@ -245,12 +240,12 @@
 
                         <div>
                             <p class="text-sm font-medium">
-                                {{ $methodLabels[$method] ?? ucfirst($method) }}
+                                {{ $method === 'pos' ? __('receipts.pos') : \App\Services\Reports\SalesReport::methodLabel($method) }}
                             </p>
 
                             @if ($payment->paid_at)
-                                <p class="qr-numeric mt-1 text-xs text-text-secondary">
-                                    {{ $payment->paid_at->format('d M Y, H:i') }}
+                                <p class="mt-1 font-mono text-xs tabular-nums text-text-secondary">
+                                    {{ $payment->paid_at->timezone($timezone)->translatedFormat('d M Y, H:i') }}
                                 </p>
                             @endif
                         </div>
@@ -263,7 +258,7 @@
 
                 @empty
                     <p class="text-sm text-text-secondary">
-                        No payments received yet.
+                        {{ __('receipts.no_payments') }}
                     </p>
                 @endforelse
 
@@ -273,7 +268,7 @@
 
                 <div class="flex justify-between gap-3 text-sm">
                     <span class="text-text-secondary">
-                        Amount paid
+                        {{ __('receipts.paid') }}
                     </span>
 
                     <span class="qr-numeric font-semibold">
@@ -281,13 +276,21 @@
                     </span>
                 </div>
 
+                @if ($refundedMinor > 0)
+                    <div class="mt-3 flex justify-between gap-3 text-sm">
+                        <span class="text-text-secondary">{{ __('receipts.refunded') }}</span>
+
+                        <span class="qr-numeric font-semibold">{{ $formatMoney($refundedMinor) }}</span>
+                    </div>
+                @endif
+
                 <div class="mt-4 flex items-center justify-between gap-3 rounded-xl px-4 py-4
                     {{ $balanceMinor === 0
                         ? 'bg-status-paid-bg text-status-paid-fg'
                         : 'bg-warning-bg text-warning-fg' }}">
 
                     <span class="text-sm font-semibold">
-                        {{ $balanceMinor === 0 ? 'Payment complete' : 'Balance due' }}
+                        {{ $balanceMinor === 0 ? __('receipts.payment_complete') : __('receipts.balance') }}
                     </span>
 
                     <span class="qr-numeric font-bold">
@@ -304,11 +307,11 @@
         <footer class="border-t border-border-subtle px-6 py-7 text-center">
 
             <p class="font-display text-base font-semibold">
-                Thank you for visiting!
+                {{ __('receipts.thanks') }}
             </p>
 
             <p class="mt-2 text-xs text-text-secondary">
-                Powered by QRestO
+                {{ __('receipts.powered_by') }}
             </p>
 
         </footer>
@@ -323,11 +326,11 @@
             onclick="window.print()"
             class="w-full cursor-pointer rounded-xl bg-action-primary px-6 py-4 text-sm font-semibold text-text-on-brand shadow-rest transition-colors hover:bg-action-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-primary"
         >
-            Print receipt
+            {{ __('receipts.print') }}
         </button>
 
         <p class="mt-3 text-center text-xs text-text-secondary">
-            Use your browser's print dialog to print or save the receipt.
+            {{ __('receipts.print_hint') }}
         </p>
 
     </div>

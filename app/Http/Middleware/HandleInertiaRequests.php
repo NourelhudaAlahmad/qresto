@@ -162,6 +162,14 @@ class HandleInertiaRequests extends Middleware
                 'staff.pages.menu',
                 'staff.pages.menu_sub',
             ],
+            'app.promotions' => [
+                'staff.pages.promotions',
+                'staff.pages.promotions_sub',
+            ],
+            'app.payments' => [
+                'staff.pages.payments',
+                'staff.pages.payments_sub',
+            ],
             'app.settings.restaurant' => [
                 'staff.pages.restaurant',
                 'staff.pages.restaurant_sub',
@@ -262,7 +270,7 @@ class HandleInertiaRequests extends Middleware
             && $request->route()?->getName() === 'app.pass'
             && $viewer?->hasRole('runner')
             && ! $viewer->hasAnyRole(['kitchen', 'manager', 'admin'])) {
-            return 'Runner · ready to collect';
+            return __('staff.pages.runner_sub');
         }
 
         if ($restaurant !== null && $request->route()?->getName() === 'app.pass') {
@@ -274,7 +282,9 @@ class HandleInertiaRequests extends Middleware
                 ->distinct()
                 ->count('order_lines.station');
 
-            return 'Pass screen · '.$stations.' '.($stations === 1 ? 'station' : 'stations');
+            return __($stations === 1 ? 'staff.pages.pass_sub_one' : 'staff.pages.pass_sub_other', [
+                'count' => $stations,
+            ]);
         }
 
         // "01 – 23 Aug · all waiters · USD", as the design's reports title.
@@ -293,20 +303,23 @@ class HandleInertiaRequests extends Middleware
                 return __($fallback);
             }
 
-            $start = $range['start']->format($range['start']->isSameMonth($range['end']) ? 'd' : 'd M');
+            $start = $range['start']->translatedFormat($range['start']->isSameMonth($range['end']) ? 'd' : 'd M');
 
-            return "{$start} – {$range['end']->format('d M')} · all waiters · {$restaurant->currency}";
+            return implode(' · ', [
+                "{$start} – {$range['end']->translatedFormat('d M')}",
+                __('staff.pages.reports_range'),
+                $restaurant->currency,
+            ]);
         }
 
         if ($restaurant !== null && $request->route()?->getName() === 'app.menu') {
             $dishes = MenuItem::query()->where('restaurant_id', $restaurant->id);
 
-            return sprintf(
-                '%d categories · %d dishes · %d sold out',
-                MenuCategory::query()->where('restaurant_id', $restaurant->id)->count(),
-                (clone $dishes)->count(),
-                (clone $dishes)->where('is_available', false)->count(),
-            );
+            return __('staff.pages.menu_counts', [
+                'categories' => MenuCategory::query()->where('restaurant_id', $restaurant->id)->count(),
+                'dishes' => (clone $dishes)->count(),
+                'sold_out' => (clone $dishes)->where('is_available', false)->count(),
+            ]);
         }
 
         if ($restaurant === null || $request->route()?->getName() !== 'app.system') {
@@ -315,7 +328,7 @@ class HandleInertiaRequests extends Middleware
 
         $area = trim((string) Str::afterLast((string) $restaurant->address, ','));
 
-        return collect([$restaurant->name, $area, __('owner account')])
+        return collect([$restaurant->name, $area, __('staff.pages.owner_account')])
             ->filter(fn (?string $part): bool => filled($part))
             ->implode(' · ');
     }

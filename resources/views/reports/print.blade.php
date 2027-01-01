@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
-    <title>Report · {{ $restaurant->name }}</title>
+    <title>{{ __('print.report_title') }} · {{ $restaurant->name }}</title>
     {{--
         Print-styled report for PDF export (#32). Numbers right-aligned in a
         monospaced face with tabular figures; text left-aligned. Colours
@@ -20,44 +20,56 @@
         .cards .value { font-family: "DejaVu Sans Mono", monospace; font-size: 13pt; margin-top: 1mm; }
         .negative { color: #B23A48; }
         table.rows { width: 100%; border-collapse: collapse; }
-        table.rows th { text-align: left; font-size: 8pt; color: #8C847A; border-bottom: 1px solid #E5E0D8; padding: 2mm 1.5mm; }
+        table.rows th { text-align: {{ $start = app()->getLocale() === 'ar' ? 'right' : 'left' }}; font-size: 8pt; color: #8C847A; border-bottom: 1px solid #E5E0D8; padding: 2mm 1.5mm; }
         table.rows td { border-bottom: 1px solid #E5E0D8; padding: 1.6mm 1.5mm; }
-        .num, table.rows th.num { text-align: right; font-family: "DejaVu Sans Mono", monospace; }
+        .num, table.rows th.num { text-align: {{ $start === 'right' ? 'left' : 'right' }}; font-family: "DejaVu Sans Mono", monospace; }
+        .toolbar { display: flex; align-items: center; gap: 4mm; margin-bottom: 6mm; color: #8C847A; }
+        .toolbar button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #C65D3B; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+        @media screen { body { max-width: 210mm; margin: 0 auto; padding: 8mm; } }
+        @media print { .toolbar { display: none; } }
         tr.total td { font-weight: bold; border-top: 1.5px solid #1D1A17; border-bottom: none; }
     </style>
 </head>
 <body>
-    <h1>{{ $restaurant->name }} · Sales report</h1>
+    {{-- Only when the browser prints it: see ReportController::pdf(). --}}
+    @if ($browserPrint)
+        <div class="toolbar">
+            <button type="button" onclick="window.print()">{{ __('print.print') }}</button>
+            <span>{{ __('print.report_pdf_hint') }}</span>
+        </div>
+    @endif
+
+    <h1>{{ $restaurant->name }} · {{ __('print.report_title') }}</h1>
     <div class="meta">
-        {{ $range['start']->format('j M Y') }} – {{ $range['end']->format('j M Y') }}
-        · all waiters · {{ $restaurant->currency }}
-        · generated {{ $generatedAt->format('j M Y H:i') }}
+        {{ $range['start']->translatedFormat('j M Y') }} – {{ $range['end']->translatedFormat('j M Y') }}
+        · {{ __('staff.pages.reports_range') }} · {{ $restaurant->currency }}
+        · {{ __('print.report_generated', ['at' => $generatedAt->translatedFormat('j M Y H:i')]) }}
     </div>
 
     <table class="cards">
         <tr>
-            <td><div class="label">Gross</div><div class="value">{{ $money($totals['gross_minor']) }}</div></td>
-            <td><div class="label">Service charge</div><div class="value">{{ $money($totals['service_minor']) }}</div></td>
-            <td><div class="label">Refunded</div><div class="value negative">{{ $totals['refunds_minor'] > 0 ? '−' : '' }}{{ $money($totals['refunds_minor']) }}</div></td>
+            <td><div class="label">{{ __('staff.reports.gross') }}</div><div class="value">{{ $money($totals['gross_minor']) }}</div></td>
+            <td><div class="label">{{ __('staff.reports.service_charge') }}</div><div class="value">{{ $money($totals['service_minor']) }}</div></td>
+            <td><div class="label">{{ __('staff.reports.refunded') }}</div><div class="value negative">{{ $totals['refunds_minor'] > 0 ? '−' : '' }}{{ $money($totals['refunds_minor']) }}</div></td>
         </tr>
     </table>
 
     <table class="rows">
         <thead>
             <tr>
-                <th>Date</th>
-                <th>Waiter</th>
-                <th class="num">Covers</th>
-                <th class="num">Orders</th>
-                <th class="num">Net</th>
-                <th class="num">Tips</th>
-                <th>Method</th>
+                <th>{{ __('staff.reports.date') }}</th>
+                <th>{{ __('staff.reports.waiter') }}</th>
+                <th class="num">{{ __('staff.reports.covers') }}</th>
+                <th class="num">{{ __('staff.reports.orders') }}</th>
+                <th class="num">{{ __('staff.reports.net') }}</th>
+                <th class="num">{{ __('staff.reports.tips') }}</th>
+                <th>{{ __('staff.reports.method') }}</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($rows as $row)
                 <tr>
-                    <td>{{ \Carbon\Carbon::parse($row['date'])->format('D j M') }}</td>
+                    <td>{{ \Carbon\Carbon::parse($row['date'])->translatedFormat('D j M') }}</td>
                     <td>{{ $row['waiter'] }}</td>
                     <td class="num">{{ $row['covers'] }}</td>
                     <td class="num">{{ $row['orders'] }}</td>
@@ -66,10 +78,10 @@
                     <td>{{ \App\Services\Reports\SalesReport::methodLabel($row['method']) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="7">No settled sales in this range.</td></tr>
+                <tr><td colspan="7">{{ __('staff.reports.empty_headline') }}</td></tr>
             @endforelse
             <tr class="total">
-                <td>Total</td>
+                <td>{{ __('staff.reports.total') }}</td>
                 <td></td>
                 <td class="num">{{ $totals['covers'] }}</td>
                 <td class="num">{{ $totals['orders'] }}</td>

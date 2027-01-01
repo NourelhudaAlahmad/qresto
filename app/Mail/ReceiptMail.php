@@ -26,7 +26,10 @@ class ReceiptMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'QRestO Receipt - Order #'.$this->order->id,
+            subject: __('receipts.subject', [
+                'restaurant' => $this->order->restaurant->name ?? config('app.name'),
+                'code' => $this->order->code,
+            ]),
         );
     }
 

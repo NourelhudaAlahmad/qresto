@@ -27,7 +27,7 @@ import { showToast } from '@/components/qresto/toast';
 import { Tooltip } from '@/components/qresto/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useLiveData } from '@/hooks/useLiveData';
-import { formatMinor } from '@/lib/formatMoney';
+import { amountInput, formatMinor, parseAmountMinor } from '@/lib/formatMoney';
 import { HttpStatusError, requestJson } from '@/lib/http';
 import { fill, useI18n } from '@/lib/i18n';
 import { failInPlace } from '@/lib/visit-failure';
@@ -79,6 +79,7 @@ type BillPayment = {
 
 type BillOrder = {
     id: number;
+    code: string;
     status: OrderStatus;
     currency: string;
     is_paid: boolean;
@@ -128,27 +129,6 @@ const STATE_DOT: Record<TableState, string> = {
     ordered: 'var(--table-ordered-fg)',
     bill: 'var(--table-bill-fg)',
 };
-
-function amountInput(minor: number): string {
-    return (minor / 100).toFixed(2);
-}
-
-function parseAmountMinor(value: string): number | null {
-    const normalized = value.trim();
-
-    if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
-        return null;
-    }
-
-    const [whole, fraction = ''] = normalized.split('.');
-    const minor = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
-
-    if (!Number.isSafeInteger(minor) || minor <= 0) {
-        return null;
-    }
-
-    return minor;
-}
 
 function minutesSince(timestamp: string | null, now: number): number | null {
     if (!timestamp || now === 0) {
@@ -378,7 +358,7 @@ function OrderBill({
         <div className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-4">
             <div className="flex items-center justify-between gap-3">
                 <Numeric className="text-title-3 font-medium">
-                    #{order.id}
+                    {order.code}
                 </Numeric>
                 <StatusPill status={order.status} />
             </div>

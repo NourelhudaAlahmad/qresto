@@ -38,9 +38,10 @@ final class EmailReceiptController extends Controller
             'payments' => fn ($query) => $query->orderBy('id'),
         ]);
 
-        Mail::to($validated['email'])->queue(
-            new ReceiptMail($order),
-        );
+        // The guest reads it, not the waiter: use the restaurant's language.
+        Mail::to($validated['email'])
+            ->locale($order->restaurant->default_locale ?? app()->getLocale())
+            ->queue(new ReceiptMail($order));
 
         return back();
     }

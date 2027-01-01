@@ -51,7 +51,7 @@ final class FakeGateway implements PaymentGateway, ProbesHealth
                 failure: new Failure(
                     code: 'card_declined',
                     field: 'card_number',
-                    message: 'Your card was declined.',
+                    message: __('messages.card.declined'),
                 ),
             );
         }
@@ -108,7 +108,7 @@ final class FakeGateway implements PaymentGateway, ProbesHealth
                 failure: new Failure(
                     code: 'card_declined',
                     field: 'card_number',
-                    message: 'Your card was declined.',
+                    message: __('messages.card.declined'),
                 ),
             );
         }
@@ -187,7 +187,7 @@ final class FakeGateway implements PaymentGateway, ProbesHealth
                 failure: new Failure(
                     code: 'card_declined',
                     field: 'card_number',
-                    message: 'Your card was declined.',
+                    message: __('messages.card.declined'),
                 ),
             );
         }
@@ -239,7 +239,7 @@ final class FakeGateway implements PaymentGateway, ProbesHealth
                 failure: new Failure(
                     code: 'invalid_currency',
                     field: 'amount',
-                    message: 'The refund currency does not match the payment.',
+                    message: __('messages.refund.currency'),
                 ),
             );
         }
@@ -260,7 +260,7 @@ final class FakeGateway implements PaymentGateway, ProbesHealth
                 failure: new Failure(
                     code: 'refund_exceeds_payment',
                     field: 'amount',
-                    message: 'The refund amount exceeds the remaining settled amount.',
+                    message: __('messages.refund.exceeds'),
                 ),
             );
         }
@@ -311,7 +311,7 @@ final class FakeGateway implements PaymentGateway, ProbesHealth
                 failure: new Failure(
                     code: 'card_declined',
                     field: 'card_number',
-                    message: 'Your card was declined.',
+                    message: __('messages.card.declined'),
                 ),
             );
         }
